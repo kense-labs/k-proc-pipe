@@ -1,11 +1,17 @@
-# 多级命令管道接口草案
+# 多级命令管道接口
 
-建议导入名为 `proc_pipe`。以下为讨论用伪签名，未承诺 K ABI。
+导入名为 `proc_pipe`。
 
-```text
-pipe_commands(input, options) -> Result
-pipe_diagnostic(error) -> Diagnostic
-```
+## 公开类型与函数
+
+- `struct Stage { status: i32, closed: bool, stdout_bytes: i64, stderr_bytes: i64 }`
+- `pipe_diagnostic(rc: i64) -> const u8[:]` — 将返回码映射为错误诊断描述。
+- `command_valid(cmd: const u8[:]) -> bool` — 校验双 NUL 结尾的命令参数缓冲区。
+- `pipeline_valid(commands: const u8[:][:]) -> bool` — 校验管道命令列表非空且每级命令格式合法。
+- `total_stdout_bytes(stages: const Stage[:]) -> i64` — 汇总各阶段标准输出字节数。
+- `total_stderr_bytes(stages: const Stage[:]) -> i64` — 汇总各阶段标准错误字节数。
+- `all_succeeded(stages: const Stage[:]) -> bool` — 判断所有阶段是否均已关闭且退出码为 0。
+- `pipe_commands(commands: const u8[:][:], input: const u8[:], limit: i64, timeout_ms: i64, out: u8[>..]&, err: u8[>..]&, stages: Stage[>..]&) -> i64` — 顺序执行多级命令管道，共享输出字节预算与超时限制。
 
 | 契约 | 含义 |
 | --- | --- |

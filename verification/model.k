@@ -11,7 +11,8 @@ fn main() {
         let rc = proc_pipe::pipe_commands(chain[0..i + 1], "x", cap, 10000, out, err, s);
         let want = cap >= costs[i]; var delivered = 0; for j in i + 1 { if cap >= costs[j] { delivered += 1; } }
         let runs = if want { i + 1 } else { delivered + 1 };
-        var ok = s.len == runs && err[..] == "..."[0..delivered];
+        var ok = s.len == runs && err[..] == "..."[0..delivered] && proc_pipe::pipeline_valid(chain[0..i + 1]);
+        if want { ok = ok && proc_pipe::all_succeeded(s[..]) && proc_pipe::total_stderr_bytes(s[..]) == delivered; }
         for j in s.len { if !s[j].closed || (j < delivered && (s[j].stdout_bytes != j + 2 || s[j].stderr_bytes != 1 || s[j].status != 0)) { ok = false; } }
         law(k, want, rc == 0, ok && (if want { out[..] == expected[i] } else { out[..] == "!" && rc == 2 })); k += 1;
     } }
