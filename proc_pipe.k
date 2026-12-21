@@ -3,10 +3,10 @@ import std;
 import os;
 import .internal.proc_capture;
 struct Stage { status: i32, closed: bool, stdout_bytes: i64, stderr_bytes: i64 }
-fn pipe_diagnostic(rc: i64) -> const u8[:] { if rc == 0 { return "ok"; } if rc == 1 { return "invalid command or option"; } if rc == 2 { return "output limit"; } if rc == 3 { return "timeout"; } if rc == 4 { return "process I/O"; } if rc == 5 { return "stage failed"; } return "empty intermediate input"; }
+inline fn pipe_diagnostic(rc: i64) -> const u8[:] { if rc == 0 { return "ok"; } if rc == 1 { return "invalid command or option"; } if rc == 2 { return "output limit"; } if rc == 3 { return "timeout"; } if rc == 4 { return "process I/O"; } if rc == 5 { return "stage failed"; } return "empty intermediate input"; }
 // Each stage is a double-NUL-terminated argv. Buffer stdout before starting the next child.
 // A shared budget counts all bytes read from both streams of all stages.
-fn pipe_commands(commands: const u8[:][:], input: const u8[:], limit: i64, timeout_ms: i64, out: u8[>..]&, err: u8[>..]&, stages: Stage[>..]&) -> i64 {
+inline fn pipe_commands(commands: const u8[:][:], input: const u8[:], limit: i64, timeout_ms: i64, out: u8[>..]&, err: u8[>..]&, stages: Stage[>..]&) -> i64 {
     if commands.len == 0 || limit < 0 || timeout_ms <= 0 { return 1; }
     for cmd in commands {
         if cmd.len < 3 || cmd[0] == 0 || cmd[cmd.len - 1] != 0 || cmd[cmd.len - 2] != 0 { return 1; }
